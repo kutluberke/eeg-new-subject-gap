@@ -1,39 +1,112 @@
-# EEG motor imagery: kişi-içi ve kişiler-arası genelleme
+# EEG motor imagery: model hiç görmediği birinde de çalışır mı?
 
-> Taslak. Bölümler proje ilerledikçe doldurulacak.
+**Canlı demo:** https://eeg-new-subject-gap-demo.vercel.app/
 
 ## Soru
-Beyin sinyalinden (EEG), bir kişinin sol el, sağ el, ayak ya da dil hareketini hayal ettiğini tahmin edebilir miyiz? Bu tahmin, modelin daha önce hiç görmediği bir insanda da çalışır mı?
+Beyin sinyalinden (EEG), bir kişinin hangi hareketi hayal ettiğini tahmin edebilir miyiz? Daha önemlisi: bu tahmin, modelin eğitimde hiç görmediği bir insanda da çalışır mı?
 
-## Veri ve protokol
-_(doldurulacak: BNCI2014_001, 9 kişi, 4 sınıf; Mod A / Mod B tanımı; metrik; protokol modelden önce yazıldı, bkz. `notlar/protokol.md`)_
+İki senaryoyu karşılaştırıyoruz:
+- **Mod A (aynı kişi):** Model, test edilen kişinin kendi verisiyle eğitilir.
+- **Mod B (yeni kişi, leave-one-subject-out):** Model, test edilen kişi hariç herkesle eğitilir. Bırakılan kişinin hiçbir verisi eğitimde yoktur.
+
+İki mod her kişide **aynı test denemeleriyle** ölçülür, yani karşılaştırma eşleştirilmiştir.
+
+## Protokol
+Protokol modellerden önce yazıldı ve sonuçlar görüldükten sonra değiştirilmedi: [`notlar/protokol.md`](notlar/protokol.md). Her ölçümden önce yazılan tahminler `notlar/tahmin*.md` dosyalarında.
+
+- Metrik: dengeli doğruluk (balanced accuracy).
+- Modeller: CSP (8 bileşen, sabit) + LDA ve EEGNet-8,2 (Lawhern ve ark. 2018, saf PyTorch).
+- Test verisiyle hiçbir ayar yapılmadı: sabit epoch, erken durdurma ve doğrulama kümesi yok.
+- Seed 42 ana sonuç. EEGNet için seed 43 ve 44 yalnızca oynaklık göstergesi.
+- Kişi bazında "şanstan iyi" eşiği: tek taraflı %5 binom eşiği.
+
+| | Veri seti 1 | Veri seti 2 |
+|---|---|---|
+| Kaynak | BCI Competition IV-2a (MOABB `BNCI2014_001`) | PhysioNet EEG Motor Movement/Imagery (MOABB `PhysionetMI`) |
+| Kişi | 9 | 40 (kişi 1-40, elle seçim yok) |
+| Sınıf | 4: sol el, sağ el, ayak, dil (şans %25) | 2: sol el, sağ el (şans %50) |
+| Kanal / pencere | 22 kanal, 8-32 Hz, ipucundan sonra 0-4 sn | 64 kanal, 8-32 Hz, 0-3 sn |
+| Mod A | Kişinin 1. günüyle (288 deneme) eğit, 2. günüyle test et | Aynı gün kaydedilen 3 koşu üzerinde koşu bazlı 3 katlı çapraz doğrulama (~30 deneme ile eğit) |
+| Mod B | Diğer 8 kişinin iki günü (4608 deneme) | Diğer 39 kişinin tüm denemeleri (1755 deneme) |
+| Test (kişi başı) | 288 deneme | 45 deneme |
+| Şanstan iyi eşiği | %29,2 | %62,3 |
+| Tek kişide standart hata | ~2,6 puan | ~7,5 puan |
 
 ## Sonuçlar
-Dengeli doğruluk, 9 kişinin ortalaması (şans %25). EEGNet için üç rastgele başlangıcın (seed 42, 43, 44) ortalaması; ana sonuç seed 42, diğer ikisi yalnızca oynaklık göstergesi.
 
-| Yöntem | Mod A (kişi-içi) | Mod B (kişiler-arası) |
-|---|---|---|
-| CSP8 + LDA | %60,6 | %40,0 |
-| EEGNet-8,2 | %66,0 | %44,7 |
+### Veri seti 1 (9 kişi)
 
-Kişi-içi senaryoda EEGNet, ortalamada CSP+LDA'dan daha yüksek doğruluk verdi (%66,0'a karşı %60,6; 9 kişinin 6'sında). Kişiler-arası senaryoda fark küçük (+4,7 puan) ve büyük kısmı tek bir kişiden (kişi 1) geliyor; onu çıkarınca fark yaklaşık 1,5 puana düşüyor. Bu yüzden EEGNet'in üstünlüğü için yeterli veri yok. 9 kişiyle sonuçlar kesin değil, yön göstergesi.
+| Model | Mod A (aynı kişi) | Mod B (yeni kişi) | Fark (A - B) | B'de şanstan iyi |
+|---|---|---|---|---|
+| CSP8 + LDA | %60,6 | %40,0 | 20,6 puan | 6/9 |
+| EEGNet-8,2 (seed 42) | %67,4 | %44,6 | 22,8 puan | 8/9 |
 
-EEGNet'in ortalaması seed'ler arasında kararlı (Mod B'de 0,5 puan, Mod A'da 3 puan oynadı), ama kişi bazında oynak: tek bir kişinin sonucu seed'ler arasında 10 puana kadar değişti.
+- İki modelde de **9 kişinin 9'unda** yeni kişi doğruluğu, aynı kişi doğruluğundan düşük (Wilcoxon p = 0,004, n = 9).
+- EEGNet ek seed'ler: seed 43 → %64,3 / %45,0; seed 44 → %66,4 / %44,5. Ortalama kararlı, ama tek bir kişinin sonucu seed'ler arasında 10 puana kadar oynayabiliyor.
+- EEGNet ve CSP karşılaştırması (seed 42): Mod A'da EEGNet ortalama 6,8 puan önde (9 kişinin 7'sinde). Mod B'de 4,6 puan önde (6'sında), ama bu farkın büyük kısmı tek kişiden (kişi 1) geliyor. Kişi 1 çıkarılınca Mod B farkı 1,3 puana düşüyor. Bu bir yön göstergesi, EEGNet'in üstün olduğuna kanıt değil.
 
-Ham sonuçlar: `results/` klasörü (`04_modeB_loso.csv`, `04_A_vs_B.csv`, `05_eegnet_seed*.csv`).
+### Veri seti 2 (40 kişi)
+
+| Model | Mod A (aynı kişi) | Mod B (yeni kişi) | Fark (A - B) | B'de şanstan iyi |
+|---|---|---|---|---|
+| CSP8 + LDA | %60,8 | %61,6 | -0,8 puan (%95 GA [-3,8, +2,3]) | 16/40 |
+
+- 40 kişide iki senaryo arasında belirgin bir fark görülmedi (Wilcoxon p = 0,43, Cohen d_z = -0,08; A, kişilerin 19'unda daha iyi, 1 eşit).
+- EEGNet bu veri setinde çalışıyor; sonuçlar tamamlanınca buraya eklenecek.
+
+### İki veri seti neden farklı sonuç verdi?
+Veri seti 2'deki sonuç, Veri seti 1'deki bulguyu **çürütmüyor**, çünkü iki veri setindeki "aynı kişi" senaryosu aynı şeyi ölçmüyor:
+
+- **Veri seti 1:** Model, kişinin **başka bir günde** kaydedilmiş verisinden **288 denemeyle** öğreniyor. Günler arası değişim var, ama eğitim verisi bol.
+- **Veri seti 2:** Model, kişinin **aynı gün** kaydedilmiş diğer koşularından yalnızca **~30 denemeyle** öğreniyor. Günler arası değişim yok (A lehine), ama eğitim verisi çok az (A aleyhine).
+
+Bu iki etki birbirini götürüyor olabilir. Bu yüzden doğru okuma şu: "Veri seti 2'de, farklı bir kurulumda (aynı gün, kişi başı ~30 eğitim denemesi) iki senaryo arasında fark görülmedi." Bu veriyle hangi etkinin ne kadar katkı yaptığı ayrılamıyor. Ayrıca iki veri setinin sınıf sayısı (4 ve 2) ve kanal sayısı (22 ve 64) farklı, doğruluklar birbiriyle doğrudan kıyaslanamaz.
 
 ## Keşif amaçlı bulgu (protokolde yoktu)
-Mod B sonuçlarına baktıktan sonra şu soruyu sorduk: kişi-içi testte (Mod A) başarılı olan kişiler, hiç görülmedikleri kişiler-arası testte (Mod B) de başarılı mı? 9 kişide Mod A ve Mod B doğrulukları arasındaki Spearman sıra korelasyonu ρ = 0,82 (p = 0,007) çıktı. Yani sıralama büyük ölçüde korunuyor. En belirgin istisna kişi 1: Mod A'da %74 ile en iyilerden biri olmasına rağmen Mod B'de %32'ye düşüyor.
+Mod B sonuçlarına baktıktan sonra şunu sorduk: aynı kişi testinde iyi olan kişiler, yeni kişi testinde de iyi mi? Veri seti 1'de Mod A ve Mod B doğrulukları arasındaki Spearman sıra korelasyonu ρ = 0,82 (p = 0,007, n = 9). Sıralama büyük ölçüde korunuyor. En belirgin istisna kişi 1: CSP ile aynı kişide %74, yeni kişide %32.
 
-Bu bulguyu dikkatle okumak gerekiyor:
-- Hipotez veriye bakıldıktan sonra kuruldu ve yalnızca 9 kişiye dayanıyor. Kesin bir sonuç değil, bir ipucu.
-- İki mod aynı test oturumunu kullanıyor. Kişinin o günkü kaydı temizse iki mod da iyi, gürültülüyse ikisi de kötü çıkar. Bu nedenle ilişkinin bir kısmı "kişinin kendi içinde tutarlı olması" değil, yalnızca sinyal kalitesi olabilir. Bu veriyle ikisi ayrılamıyor.
-- Bu hipotez, daha çok kişili bir veri setinde ölçümden önce yazılarak yeniden test edilecek.
+Veri seti 2'de de aynı hesap yapıldı: ρ = 0,50 (n = 40). Bu test ölçümden önce protokole yazılmadığı için o da keşif amaçlı.
 
-Hesap: `results/04_A_vs_B.csv` üzerinde `scipy.stats.spearmanr(acc_A, acc_B)`.
+Dikkat: İki mod aynı test denemelerini kullanıyor. Kişinin kaydı temizse iki mod da iyi, gürültülüyse ikisi de kötü çıkar. Yani bu ilişkinin bir kısmı yalnızca sinyal kalitesinden geliyor olabilir. Bu veriyle ikisi ayrılamıyor.
 
 ## Sınırlamalar
-_(doldurulacak: Mod B eğitim kümesi Mod A'dan 16 kat büyük; Mod B naif LOSO, kişiler arası hizalama yok; n=9)_
+- Mod B'nin eğitim kümesi Mod A'dan çok daha büyük (Veri seti 1'de 16 kat, Veri seti 2'de ~58 kat). Fark kısmen veri miktarından da gelebilir.
+- Mod B "naif" LOSO: kişiler arası hizalama ya da uyarlama (ör. Euclidean alignment) yok.
+- Veri seti 1'de n = 9. Buradaki testler kanıt değil, yön göstergesi.
+- Tek kişide hata payı Veri seti 1'de ~2,6 puan, Veri seti 2'de ~7,5 puan (1 standart hata). Birbirine yakın kişileri sıralamak anlamlı değil.
+- 40 kişilik "şanstan iyi" sayımlarında, %5 eşikle model hiç çalışmasa bile ~2 kişi şans eseri eşiği geçer.
+- EEGNet ana sonucu tek seed (42). Derin ağlar seed'e duyarlı.
 
+## Çalıştırma
+Python 3.12 ile:
 
-EEGNet, CSP+LDA'ya göre ortalamada daha yüksek doğruluk verdi: kişi-içinde %67,4'e karşı %60,6 (9 kişinin 7'sinde daha iyi), kişiler-arası testte %44,6'ya karşı %40,0 (6'sında daha iyi). Kişiler-arası farkın büyük kısmı tek bir kişiden (kişi 1) geliyor, onu çıkarınca fark yaklaşık 1,3 puana düşüyor. Yani tek seed ve 9 kişiyle bu fark bir yön göstergesi, kanıt değil. Her iki yöntemde de kişi-içi doğruluk kişiler-arasından yüksek çıktı.
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Veriler ilk çalıştırmada MOABB tarafından `data/` klasörüne otomatik indirilir (repoda yok). Scriptler sırayla:
+
+| Script | Ne yapar | Çıktı (`results/`) |
+|---|---|---|
+| `01_veri_kontrol.py` | Veri seti 1'i indirir, şekli ve sınıfları gösterir | - |
+| `02_baseline_s1.py` | Kişi 1'de CSP+LDA, Mod A | `02_baseline_s1.csv` |
+| `03_baseline_hepsi.py` | 9 kişide CSP+LDA, Mod A | `03_modeA_*.csv` |
+| `04_modB_loso.py` | 9 kişide CSP+LDA, Mod B + A-B karşılaştırması | `04_*.csv` |
+| `05_eegnet.py --seed 42` | EEGNet, Veri seti 1, Mod A ve B (CPU'da birkaç saat) | `05_eegnet_*.csv` |
+| `06_physionet.py` | Veri seti 2'de CSP+LDA, Mod A ve B | `06_physionet_*.csv` |
+| `07_demo_export.py` | CSV'lerden demo verisini üretir | `demo/demo_data.json` |
+| `08_demo_topomap.py` | Demo için CSP beyin haritaları | `demo/topo_data.json` |
+| `09_physionet_eegnet.py` | EEGNet, Veri seti 2 | `09_physionet_eegnet_*.csv` |
+
+Not: Seed 42 EEGNet sonucu iki ayrı çalıştırmadan geldi (Mod A: `05_eegnet_modA_seed42_yedek.csv`, Mod B: `05_eegnet_seed42.csv`). Kod deterministik; iki çalıştırmada ortak kişilerin sonuçları birebir aynı çıktı.
+
+Demo sitesi `demo/` klasöründeki statik dosyalardır. Yerelde açmak için: `cd demo` ve `python -m http.server`.
+
+## Kaynaklar
+- Tangermann, M. ve ark. (2012). Review of the BCI Competition IV. *Frontiers in Neuroscience*, 6, 55.
+- Schalk, G. ve ark. (2004). BCI2000: A general-purpose brain-computer interface system. *IEEE TBME*, 51(6), 1034-1043.
+- Goldberger, A. L. ve ark. (2000). PhysioBank, PhysioToolkit, and PhysioNet. *Circulation*, 101(23), e215-e220.
+- Lawhern, V. J. ve ark. (2018). EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces. *Journal of Neural Engineering*, 15(5), 056013.
+- Jayaram, V. ve Barachant, A. (2018). MOABB: trustworthy algorithm benchmarking for BCIs. *Journal of Neural Engineering*, 15(6), 066011.

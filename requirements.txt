@@ -1,0 +1,9 @@
+# Python 3.12. Yalnızca scriptlerin doğrudan kullandığı paketler; diğerleri bunlarla birlikte kurulur.
+moabb==1.7.2
+mne==1.13.2
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+# Yalnızca EEGNet (05, 09) için. CPU sürümü yeterli.
+torch==2.15.0
