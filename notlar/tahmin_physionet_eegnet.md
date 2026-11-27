@@ -1,5 +1,4 @@
 Tahmin EEGNet, PhysioNet MI, 40 kişi, sol/sağ el (09_physionet_eegnet.py çalışmadan ÖNCE, sonucu görmeden)
-Yapay zekâ asistanının tahmini 26 Kasım 2026'da yazıldı. Berke'nin tahmini aşağıdaki boş satırlara (çalıştırmadan önce).
 Referans: CSP8+LDA bu veride -> Mod A %60,8 | Mod B %61,6 | fark -0,8. Şans %50, kişi eşiği %62,3.
 
 Yapay zekâ asistanı:
