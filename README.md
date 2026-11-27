@@ -12,7 +12,7 @@ Beyin sinyalinden (EEG), bir kişinin hangi hareketi hayal ettiğini tahmin edeb
 İki mod her kişide **aynı test denemeleriyle** ölçülür, yani karşılaştırma eşleştirilmiştir.
 
 ## Protokol
-Protokol modellerden önce yazıldı ve sonuçlar görüldükten sonra değiştirilmedi: [`notlar/protokol.md`](notlar/protokol.md). Her ölçümden önce yazılan tahminler `notlar/tahmin*.md` dosyalarında.
+Protokol modellerden önce yazıldı ve sonuçlar görüldükten sonra değiştirilmedi: [`notlar/protokol.md`](notlar/protokol.md). Beklentiler ölçümden önce `notlar/` klasörüne yazıldı.
 
 - Metrik: dengeli doğruluk (balanced accuracy).
 - Modeller: CSP (8 bileşen, sabit) + LDA ve EEGNet-8,2 (Lawhern ve ark. 2018, saf PyTorch).
@@ -50,9 +50,11 @@ Protokol modellerden önce yazıldı ve sonuçlar görüldükten sonra değişti
 | Model | Mod A (aynı kişi) | Mod B (yeni kişi) | Fark (A - B) | B'de şanstan iyi |
 |---|---|---|---|---|
 | CSP8 + LDA | %60,8 | %61,6 | -0,8 puan (%95 GA [-3,8, +2,3]) | 16/40 |
+| EEGNet-8,2 (seed 42) | %61,7 | %71,6 | -10,0 puan (%95 GA [-13,4, -6,7]) | 31/40 |
 
-- 40 kişide iki senaryo arasında belirgin bir fark görülmedi (Wilcoxon p = 0,43, Cohen d_z = -0,08; A, kişilerin 19'unda daha iyi, 1 eşit).
-- EEGNet bu veri setinde çalışıyor; sonuçlar tamamlanınca buraya eklenecek.
+- **CSP:** 40 kişide iki senaryo arasında belirgin bir fark görülmedi (Wilcoxon p = 0,43, Cohen d_z = -0,08; A, kişilerin 19'unda daha iyi, 1 eşit).
+- **EEGNet:** Burada yön ters: yeni kişi senaryosu ortalama 10 puan daha iyi. 40 kişinin 32'sinde B, A'dan yüksek (Wilcoxon p < 0,001, d_z = -0,93).
+- **EEGNet ve CSP karşılaştırması:** Aynı kişi senaryosunda fark yok (EEGNet +0,8 puan, p = 0,45). Yeni kişi senaryosunda EEGNet 10,0 puan önde (%95 GA [+7,0, +13,0], 40 kişinin 36'sında, d_z = 1,01). Yani EEGNet'in kazancı neredeyse tamamen çok veriyle eğitildiği senaryodan geliyor.
 
 ### İki veri seti neden farklı sonuç verdi?
 Veri seti 2'deki sonuç, Veri seti 1'deki bulguyu **çürütmüyor**, çünkü iki veri setindeki "aynı kişi" senaryosu aynı şeyi ölçmüyor:
@@ -60,12 +62,14 @@ Veri seti 2'deki sonuç, Veri seti 1'deki bulguyu **çürütmüyor**, çünkü i
 - **Veri seti 1:** Model, kişinin **başka bir günde** kaydedilmiş verisinden **288 denemeyle** öğreniyor. Günler arası değişim var, ama eğitim verisi bol.
 - **Veri seti 2:** Model, kişinin **aynı gün** kaydedilmiş diğer koşularından yalnızca **~30 denemeyle** öğreniyor. Günler arası değişim yok (A lehine), ama eğitim verisi çok az (A aleyhine).
 
-Bu iki etki birbirini götürüyor olabilir. Bu yüzden doğru okuma şu: "Veri seti 2'de, farklı bir kurulumda (aynı gün, kişi başı ~30 eğitim denemesi) iki senaryo arasında fark görülmedi." Bu veriyle hangi etkinin ne kadar katkı yaptığı ayrılamıyor. Ayrıca iki veri setinin sınıf sayısı (4 ve 2) ve kanal sayısı (22 ve 64) farklı, doğruluklar birbiriyle doğrudan kıyaslanamaz.
+CSP'de bu iki etki birbirini götürüyor olabilir. EEGNet'te tablo daha net: derin ağ ~30 denemeyle CSP'nin önüne geçemiyor (ikisi de ~%61), ama 39 kişinin ~1755 denemesini görünce belirgin şekilde iyileşiyor.
+
+Sade okuma: **bu kurulumda, verinin çok olması kişiye özel olmasından daha önemli olabilir.** Doğru cümle şu: "Veri seti 2'de, farklı bir kurulumda (aynı gün, kişi başı ~30 eğitim denemesi) CSP'de fark görülmedi, EEGNet'te yeni kişi senaryosu daha iyiydi." Bu veriyle veri miktarının ve kişiye özel olmanın etkisi birbirinden ayrılamıyor; bunun için iki senaryoya eşit miktarda eğitim verisi vermek gerekir. Ayrıca iki veri setinin sınıf sayısı (4 ve 2) ve kanal sayısı (22 ve 64) farklı, doğruluklar birbiriyle doğrudan kıyaslanamaz.
 
 ## Keşif amaçlı bulgu (protokolde yoktu)
 Mod B sonuçlarına baktıktan sonra şunu sorduk: aynı kişi testinde iyi olan kişiler, yeni kişi testinde de iyi mi? Veri seti 1'de Mod A ve Mod B doğrulukları arasındaki Spearman sıra korelasyonu ρ = 0,82 (p = 0,007, n = 9). Sıralama büyük ölçüde korunuyor. En belirgin istisna kişi 1: CSP ile aynı kişide %74, yeni kişide %32.
 
-Veri seti 2'de de aynı hesap yapıldı: ρ = 0,50 (n = 40). Bu test ölçümden önce protokole yazılmadığı için o da keşif amaçlı.
+Veri seti 2'de de aynı hesap yapıldı: CSP ile ρ = 0,50, EEGNet ile ρ = 0,56 (n = 40). Bu test ölçümden önce protokole yazılmadığı için o da keşif amaçlı.
 
 Dikkat: İki mod aynı test denemelerini kullanıyor. Kişinin kaydı temizse iki mod da iyi, gürültülüyse ikisi de kötü çıkar. Yani bu ilişkinin bir kısmı yalnızca sinyal kalitesinden geliyor olabilir. Bu veriyle ikisi ayrılamıyor.
 
@@ -75,7 +79,7 @@ Dikkat: İki mod aynı test denemelerini kullanıyor. Kişinin kaydı temizse ik
 - Veri seti 1'de n = 9. Buradaki testler kanıt değil, yön göstergesi.
 - Tek kişide hata payı Veri seti 1'de ~2,6 puan, Veri seti 2'de ~7,5 puan (1 standart hata). Birbirine yakın kişileri sıralamak anlamlı değil.
 - 40 kişilik "şanstan iyi" sayımlarında, %5 eşikle model hiç çalışmasa bile ~2 kişi şans eseri eşiği geçer.
-- EEGNet ana sonucu tek seed (42). Derin ağlar seed'e duyarlı.
+- EEGNet ana sonucu tek seed (42). Derin ağlar seed'e duyarlı. Veri seti 2'de EEGNet yalnızca seed 42 ile çalıştırıldı.
 
 ## Çalıştırma
 Python 3.12 ile:

@@ -349,7 +349,7 @@ footer a{color:inherit}
         <ul class="lim">
           <li>"Yeni kişi" senaryosunun eğitim verisi çok daha büyük (Veri seti 1'de ~4608'e karşı 288, Veri seti 2'de ~1755'e karşı ~30 deneme).</li>
           <li>Tek kişide hata payı yaklaşık ±2,6 puan (Veri seti 1) ve ±7,5 puan (Veri seti 2); yakın kişileri sıralamak anlamlı değil.</li>
-          <li>Veri seti 2'de fark görülmedi, ama bu Veri seti 1'deki bulguyu çürütmüyor: orada "aynı kişi" modeli başka bir günden 288 denemeyle, burada aynı günden yalnızca ~30 denemeyle eğitildi. İki deney aynı şeyi ölçmüyor.</li>
+          <li>Veri seti 2'de CSP ile fark yok, EEGNet ile "yeni kişi" senaryosu ortalama 10 puan daha iyi. Bu, Veri seti 1'deki bulguyu çürütmüyor: orada "aynı kişi" modeli başka bir günden 288 denemeyle, burada aynı günden yalnızca ~30 denemeyle eğitildi. İki deney aynı şeyi ölçmüyor. Olası okuma: veri azken, verinin çok olması kişiye özel olmasından daha önemli olabilir. Bu bir yön göstergesi, kanıt değil.</li>
           <li>9 kişiyle yapılan testler kanıt değil, yön göstergesi.</li>
           <li>İki veri setinin sınıf sayısı ve deneme sayısı farklı; doğrudan kıyaslanamaz.</li>
         </ul>
@@ -391,7 +391,7 @@ footer a{color:inherit}
           :'bu veri setinde desteklenmiyor · '+s.n_a_better+'/'+s.n+' kişide düşüş');
     $('kA').textContent=pct(s.mean_a); $('kB').textContent=pct(s.mean_b);
     $('kN').textContent=m.above_thr_b+'/'+d.n;
-    $('kNote').textContent='Çapraz çizginin altındaki her nokta, o kişide modelin "yabancı" olunca kötüleştiğini gösterir.'+(st.ds==='d1'?' Kırmızı çizgi %'+f1(d.thr*100)+' (şans %25).':' Kırmızı çizgi %'+f1(d.thr*100)+' (şans %50).');
+    $('kNote').textContent='Çapraz çizginin altındaki her nokta, o kişide modelin "yabancı" olunca kötüleştiğini gösterir.'+(st.ds==='d1'?' Kırmızı çizgi %'+f1(d.thr*100)+' (şans %25).':' Kırmızı çizgi %'+f1(d.thr*100)+' (şans %50). Dikkat: bu veri setinde "aynı kişi" modeli kişinin yalnızca ~30 denemesiyle, "yeni kişi" modeli diğer 39 kişinin ~1755 denemesiyle eğitiliyor.');
     $('tableNote').textContent='Her değerin hata payı yaklaşık ±'+f1(d.se_points)+' puan. Birbirine yakın kişiler arasında sıralama yapmıyoruz.';
     var eegOk=!!D().models.eegnet, eb=document.querySelector('[data-model="eegnet"]');
     eb.disabled=!eegOk; eb.title=eegOk?'':'EEGNet bu veri setinde çalıştırılmadı'; $('modelNote').hidden=eegOk;
@@ -557,7 +557,7 @@ footer a{color:inherit}
     $('models').textContent='CSP (8 bileşen) + LDA; EEGNet-8,2'+(DATA.datasets.d2.models.eegnet?'':' (yalnızca Veri seti 1)');
     $('statsBody').innerHTML=rows.map(function(r){var s=DATA.datasets[r[1]].models[r[2]].stats;
       var L=function(t){return '<span class="lbl">'+t+'</span>'};
-      return '<tr><td>'+r[0]+'</td><td>'+L('Ort. fark')+pts(s.mean_diff)+'</td><td>'+L('%95 GA')+'['+pts(s.ci95[0])+', '+pts(s.ci95[1])+']</td><td>'+L('Düşen kişi')+s.n_a_better+'/'+s.n+'</td><td>'+L('Wilcoxon p')+s.wilcoxon_p.toFixed(3).replace('.',',')+'</td><td>'+L('d<sub>z</sub>')+s.dz.toFixed(2).replace('.',',').replace('-','−')+'</td></tr>'}).join('');
+      return '<tr><td>'+r[0]+'</td><td>'+L('Ort. fark')+pts(s.mean_diff)+'</td><td>'+L('%95 GA')+'['+pts(s.ci95[0])+', '+pts(s.ci95[1])+']</td><td>'+L('Düşen kişi')+s.n_a_better+'/'+s.n+'</td><td>'+L('Wilcoxon p')+(s.wilcoxon_p<0.001?'&lt;0,001':s.wilcoxon_p.toFixed(3).replace('.',','))+'</td><td>'+L('d<sub>z</sub>')+s.dz.toFixed(2).replace('.',',').replace('-','−')+'</td></tr>'}).join('');
     var os=DATA.datasets.d1.models.eegnet.other_seeds||{}, t='Seed '+DATA.seed+' (ana sonuç). EEGNet seed\'e duyarlı olduğu için iki kez daha çalıştırıldı:';
     Object.keys(os).forEach(function(k){t+=' seed '+k+' → aynı kişi '+pct(os[k].mean_a)+', yeni kişi '+pct(os[k].mean_b)+';'});
     $('seeds').textContent=t.replace(/;$/,'.');
