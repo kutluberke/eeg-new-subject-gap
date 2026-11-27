@@ -66,7 +66,7 @@ CSP'de bu iki etki birbirini götürüyor olabilir. EEGNet'te tablo daha net: de
 
 Sade okuma: **bu kurulumda, verinin çok olması kişiye özel olmasından daha önemli olabilir.** Doğru cümle şu: "Veri seti 2'de, farklı bir kurulumda (aynı gün, kişi başı ~30 eğitim denemesi) CSP'de fark görülmedi, EEGNet'te yeni kişi senaryosu daha iyiydi." Bu veriyle veri miktarının ve kişiye özel olmanın etkisi birbirinden ayrılamıyor; bunun için iki senaryoya eşit miktarda eğitim verisi vermek gerekir. Ayrıca iki veri setinin sınıf sayısı (4 ve 2) ve kanal sayısı (22 ve 64) farklı, doğruluklar birbiriyle doğrudan kıyaslanamaz.
 
-## Keşif amaçlı bulgu (protokolde yoktu)
+## Keşif amaçlı bulgu
 Yeni kişi sonuçlarına baktıktan sonra şunu sorduk: aynı kişi testinde iyi olan kişiler, yeni kişi testinde de iyi mi? Veri seti 1'de iki senaryonun doğrulukları arasındaki Spearman sıra korelasyonu ρ = 0,82 (p = 0,007, n = 9; EEGNet ile ρ = 0,88). Sıralama büyük ölçüde korunuyor. En belirgin istisna kişi 1: CSP ile aynı kişide %74, yeni kişide %32.
 
 Veri seti 2'de de aynı hesap yapıldı: CSP ile ρ = 0,50, EEGNet ile ρ = 0,57 (n = 40). Bu test ölçümden önce protokole yazılmadığı için o da keşif amaçlı. Tüm değerler `results/10_ek_istatistik.csv` dosyasında.

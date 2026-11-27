@@ -1,5 +1,5 @@
 Tahmin PhysioNet MI, 40 kişi, sol/sağ el, CSP8+LDA (kod çalışmadan ÖNCE, sonucu görmeden)
-Bu tahmini Berke'nin isteğiyle yapay zekâ asistanı doldurdu (25 Kasım 2026). Berke'nin kendi tahmini yok.
+Bu tahmini Berke'nin isteğiyle yapay zekâ asistanı doldurdu (25 Kasım 2026). 
 Referans: BCI-IV-2a (4 sınıf) -> Mod A %60,6 | Mod B %40,0. Burada şans %50.
 
 - Mod A ortalama dengeli doğruluk: %57
