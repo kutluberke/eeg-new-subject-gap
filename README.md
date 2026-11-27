@@ -118,8 +118,10 @@ MIT. Ayrıntı: [`LICENSE`](LICENSE).
 - Goldberger, A. L. ve ark. (2000). PhysioBank, PhysioToolkit, and PhysioNet. *Circulation*, 101(23), e215-e220.
 - Lawhern, V. J. ve ark. (2018). EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces. *Journal of Neural Engineering*, 15(5), 056013.
 - Jayaram, V. ve Barachant, A. (2018). MOABB: trustworthy algorithm benchmarking for BCIs. *Journal of Neural Engineering*, 15(6), 066011.
-Veri seti 1: BCI Competition IV 2a (Tangermann vd., 2012, Frontiers in Neuroscience)
-Veri seti 2: PhysioNet EEG Motor Movement/Imagery (Schalk vd., 2004, IEEE TBME; Goldberger vd., 2000, PhysioNet).
-MOABB (Jayaram & Barachant, 2018), MNE-Python (Gramfort vd., 2013)
-EEGNet (Lawhern vd., 2018)
+- Gramfort, A. ve ark. (2013). MEG and EEG data analysis with MNE-Python. *Frontiers in Neuroscience*, 7, 267.
+
+### Veri ve yazılım atfı
+- **Veri seti 1:** BCI Competition IV 2a (Tangermann ve ark., 2012).
+- **Veri seti 2:** PhysioNet EEG Motor Movement/Imagery (Schalk ve ark., 2004; Goldberger ve ark., 2000). PhysioNet üzerinden [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/) lisansıyla kullanılmıştır.
+- **Yazılım:** MOABB (Jayaram ve Barachant, 2018), MNE-Python (Gramfort ve ark., 2013), EEGNet (Lawhern ve ark., 2018).
 
