@@ -99,6 +99,13 @@ tbody tr{cursor:pointer}
 .cm .rh{color:var(--muted);text-align:right;padding-right:6px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
 .cm .c{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:.74rem}
 .cm .c.diag{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.how{font-size:.82rem;color:var(--muted)}
+.how summary{cursor:pointer;color:var(--fg);font-weight:500;width:max-content;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:'+';display:inline-block;width:1em;font-family:var(--f-mono)}
+.how[open] summary::before{content:'\2212'}
+.how ul{margin:8px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;line-height:1.45}
+.how b{color:var(--fg);font-weight:600}
 .empty{font-size:.85rem;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:18px;text-align:center}
 .brainbig{display:flex;flex-direction:column;align-items:center;gap:6px}
 .brainbig canvas{width:100%;max-width:230px;aspect-ratio:1/1;height:auto}
@@ -239,6 +246,13 @@ footer a{color:inherit}
         <h3>Doğruluk</h3>
         <svg id="bars" viewBox="0 0 280 230" role="img" aria-label="İki senaryonun doğruluk çubukları" style="width:100%;height:auto"></svg>
         <p class="small muted" style="margin:0" id="barsCap"></p>
+        <details class="how"><summary>Nasıl okunur?</summary><ul>
+          <li><b>Çubuk boyu</b> = doğru bilinen deneme oranı. %60 demek, 100 denemenin 60'ı doğru.</li>
+          <li><b>Mavi</b> = model bu kişiyi tanıyor, onun verisiyle eğitildi. <b>Turuncu</b> = model bu kişiyi hiç görmedi.</li>
+          <li><b>Kesikli çizgi</b> = yazı tura. Model hiçbir şey öğrenmese de buraya gelir. 2 hareket varsa %50, 4 hareket varsa %25.</li>
+          <li><b>Kırmızı çizgi</b> = "tesadüf değil" sınırı. Çubuk bunu geçerse, sonuç büyük ihtimalle şans eseri değil.</li>
+          <li><b>Bıyık</b> (kişi seçince çubuğun ucunda çıkan I) = hata payı. Test tekrarlansa sonuç bu aralıkta oynayabilir. İki bıyık üst üste biniyorsa, iki çubuk arasındaki farka fazla güvenme.</li>
+        </ul></details>
       </div>
       <div class="block">
         <div class="detail-head">
@@ -249,7 +263,16 @@ footer a{color:inherit}
           </div>
         </div>
         <div style="overflow-x:auto" id="cmWrap"><div class="cm" id="cm"></div></div>
-        <p class="small muted" style="margin:0">Satır gerçek hareket, sütun tahmin. Hücredeki sayı, o hareketin denemelerinin yüzde kaçının o sütuna gittiği. Çerçeveli köşegen doğru tahminler.</p>
+        <p class="small muted" style="margin:0" id="cmCap">Model hangi hareketi neyle karıştırıyor.</p>
+        <details class="how"><summary>Nasıl okunur?</summary><ul>
+          <li><b>Satır</b> = kişinin gerçekten hayal ettiği hareket. <b>Sütun</b> = modelin tahmini.</li>
+          <li><b>Sayı</b> = o hareketin 100 denemesinden kaçı o sütuna gitti. Her satır toplamda 100.</li>
+          <li><b>Çerçeveli kutular</b> = doğru bilinenler. Büyükse iyi.</li>
+          <li><b>Çerçevesiz kutuda büyük sayı</b> = karışma. Model bu iki hareketi birbirinden ayıramıyor.</li>
+          <li>Örnek: "Sağ el" satırında "Sol el" sütunu 90 ise, kişi sağ elini hayal ettiğinde model 10 seferin 9'unda "sol el" demiş.</li>
+          <li>Bir sütun hep doluysa model tembellik ediyor: ne gelirse gelsin aynı cevabı veriyor.</li>
+          <li><b>Aynı / Yeni</b> düğmesi iki senaryonun tablosunu değiştirir.</li>
+        </ul></details>
       </div>
       <div class="block">
         <h3 id="brainTitle">Beyin haritası · CSP deseni</h3>
@@ -259,6 +282,14 @@ footer a{color:inherit}
           <div class="cbar-l"><span>negatif</span><span>0</span><span>pozitif</span></div>
         </div>
         <p class="small muted" style="margin:0" id="brainCap"></p>
+        <details class="how"><summary>Nasıl okunur?</summary><ul>
+          <li>Kafaya yukarıdan bakıyorsun. Üstteki üçgen burun. Her nokta bir <b>elektrot</b>, yani kafaya takılan bir sensör.</li>
+          <li><b>Koyu renk</b> = o nokta önemli. <b>Soluk ya da beyaz</b> = pek önemli değil.</li>
+          <li><b>Kırmızı ve mavi "iyi" ya da "kötü" demek değil.</b> Sadece iki zıt yön, halat çekmenin iki ucu gibi. Renkler yer değiştirse anlam değişmez. Önemli olan rengin nerede yoğunlaştığı.</li>
+          <li><b>C3</b> = sol beynin hareket bölgesi, sağ eli yönetir. <b>C4</b> = sağ beynin hareket bölgesi, sol eli yönetir. <b>Cz</b> = tepe noktası, ayaklara yakın.</li>
+          <li>El hayalinde beklenen: renk C3 ve C4 çevresinde toplansın. Çok başka yerde toplanıyorsa model gürültü yakalamış olabilir. Bu bir ipucu, kesin hüküm değil.</li>
+          <li>Harita yalnızca CSP modelinden.</li>
+        </ul></details>
       </div>
     </div>
     <div id="headsWrap">
@@ -435,12 +466,12 @@ footer a{color:inherit}
     g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.chance*100)+'" y2="'+Y(d.chance*100)+'" stroke="'+css('--chance')+'" stroke-dasharray="5 4"/>';
     g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(d.thr*100)+'" y2="'+Y(d.thr*100)+'" stroke="'+css('--thr')+'" stroke-width="1.2"/>';
     $('bars').innerHTML=g;
-    $('barsCap').textContent = (p ? 'Bıyık: ±'+f1(e)+' puan (tek kişide hata payı). ' : 'Tüm kişilerin ortalaması. ')+'Kesikli çizgi şans (%'+(d.chance*100)+'), kırmızı çizgi şanstan iyi eşiği.';
+    $('barsCap').textContent = (p ? 'Model 100 denemenin kaçını doğru bildi. Hata payı (bıyık) ±'+f1(e)+' puan.' : 'Tüm kişilerin ortalaması: model 100 denemenin kaçını doğru bildi.')+' Şans %'+(d.chance*100)+'.';
   }
   function cm(){
     Q('[data-cm]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cm===st.cm)});
     var classes=D().classes, mat=M().cm[st.cm];
-    if(!mat){ $('cm').style.gridTemplateColumns=''; $('cm').innerHTML='<div class="empty" style="grid-column:1/-1">Bu senaryonun tek tek tahminleri kaydedilmedi; yalnızca doğruluk değeri var.</div>'; return; }
+    if(!mat){ $('cmCap').textContent='Model hangi hareketi neyle karıştırıyor.'; $('cm').style.gridTemplateColumns=''; $('cm').innerHTML='<div class="empty" style="grid-column:1/-1">Bu senaryonun tek tek tahminleri kaydedilmedi; yalnızca doğruluk değeri var.</div>'; return; }
     mat=mat[st.subj?String(st.subj):'all'];
     var n=classes.length; $('cm').style.gridTemplateColumns='auto repeat('+n+',minmax(34px,1fr))';
     var h='<div></div>'; classes.forEach(function(c){h+='<div class="h">'+LBL[c]+'</div>'});
@@ -451,6 +482,16 @@ footer a{color:inherit}
         h+='<div class="c'+(i===j?' diag':'')+'" style="background:color-mix(in srgb,'+s1+' '+Math.round(f*85)+'%,var(--soft));color:'+(f>.5?bg:fg)+'" title="Gerçek: '+LBL[classes[i]]+' · Tahmin: '+LBL[classes[j]]+' · '+v+' deneme">'+Math.round(f*100)+'</div>'; });
     });
     $('cm').innerHTML=h;
+    // en büyük karışmayı ve "hep aynı cevap" durumunu sade bir cümleyle yaz
+    var P=mat.map(function(row){var t=row.reduce(function(a,b){return a+b},0)||1;return row.map(function(v){return v/t})});
+    var bi=0,bj=1,bv=-1; P.forEach(function(r,i){r.forEach(function(v,j){if(i!==j&&v>bv){bv=v;bi=i;bj=j}})});
+    var lazy=-1; for(var j=0;j<n;j++){ if(P.every(function(r){return r[j]>=.5})) lazy=j; }
+    var q=function(c){return '"'+LBL[classes[c]]+'"'};
+    var txt='Model hangi hareketi neyle karıştırıyor. ';
+    if(lazy>-1) txt+='Burada model neredeyse her şeye '+q(lazy)+' diyor, diğer hareketleri çoğunlukla kaçırıyor.';
+    else if(bv<.2) txt+='Belirgin bir karışma yok; en büyüğü %'+Math.round(bv*100)+'.';
+    else txt+='En büyük karışma: kişi '+q(bi)+' hayal edince model %'+Math.round(bv*100)+' '+q(bj)+' diyor.';
+    $('cmCap').textContent=txt;
   }
 
   /* ---------- beyin haritası (gerçek CSP desenleri) ---------- */
@@ -492,8 +533,8 @@ footer a{color:inherit}
     var d=D(), T=TOPO[st.ds], eeg=st.model==='eegnet';
     topo($('bigTopo'), T.patterns[st.subj?String(st.subj):'all'], 230, true);
     $('brainTitle').textContent='Beyin haritası · CSP deseni';
-    var cap = st.subj ? 'Bu kişinin ilk CSP deseni: sınıfları en iyi ayıran kanal ağırlıkları. El hayalinde genelde motor bölge (C3 / C4 çevresi) öne çıkar.'
-                      : 'Tüm kişilerin verisi birleştirilip çıkarılan desen. Kişiler arası farklar burada görünmez, aşağıdaki tek tek haritalara bak.';
+    var cap = st.subj ? 'Model bu kişide kafanın hangi noktalarına bakıyor.'
+                      : 'Tüm kişiler birlikte: model kafanın hangi noktalarına bakıyor. Kişiler arası fark burada görünmez, aşağıdaki tek tek haritalara bak.';
     if(st.ds==='d1') cap+=' Gri alan elektrot olmayan bölge.';
     if(eeg) cap+=' EEGNet\'in kendi filtreleri kaydedilmediği için harita CSP\'den.';
     $('brainCap').textContent=cap;
