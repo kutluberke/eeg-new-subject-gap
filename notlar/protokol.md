@@ -1,0 +1,36 @@
+Protokol (modelden önce yazıldı)
+- Veri: BNCI2014_001, 9 kişi, 4 sınıf
+- Mod A (kişi-içi): oturum 0train ile eğit, 1test ile test
+- Mod B (kişiler-arası): leave-one-subject-out
+- Metrik: dengeli doğruluk. Şans: %25
+- Hiperparametre ayarı test verisiyle yapılmaz, CSP bileşen sayısı = 8 sabit
+- Mod B ayrıntı (modelden önce eklendi): bırakılan kişinin HİÇBİR verisi eğitimde kullanılmaz; eğitim = diğer 8 kişinin iki oturumu; test = bırakılan kişinin 1test oturumu (Mod A ile aynı 288 deneme, eşleştirilmiş karşılaştırma)
+- Bilinen sınırlama: Mod B eğitim kümesi (~4608 deneme) Mod A (288) kadar küçük değil, fark kısmen veri miktarından da gelebilir
+- EEGNet ayrıntı (modelden önce eklendi, 2026-11-23):
+  - Model: EEGNet-8,2 (Lawhern 2018), saf torch; F1=8, D=2, F2=16, zamansal çekirdek 64, dropout 0.5 (Mod A ve B'de aynı)
+  - Girdi: CSP ile aynı paradigma (MotorImagery, 8-32 Hz, 0-4 s), hız için 128 Hz'e yeniden örnekleme; birim µV
+  - Mod A / Mod B bölünmesi: CSP ile birebir aynı (aynı 288 test denemesi)
+  - Eğitim: Adam, lr=1e-3, batch=64, çapraz entropi
+  - Epoch sabit: Mod A 300, Mod B 100; erken durdurma YOK, doğrulama kümesi YOK (test verisine hiç bakılmaz)
+  - Ana sonuç seed 42 (numpy + torch), CPU, deterministik; seed 43 ve 44 yalnızca oynaklık göstergesi olarak ek raporlanır
+  - Bilinen sınırlama: derin ağlar seed'e duyarlıdır; tek seed sonucu ±birkaç puan oynayabilir
+- Ek veri seti: PhysioNet MI (MOABB: PhysionetMI), 2 sınıf (modelden önce eklendi, 2026-11-25)
+  - Kişiler: 1-40 (ilk 40, elle seçim yok, sonuçlara bakıp değiştirilmeyecek)
+  - Görev: hayal edilen sol el / sağ el (4, 8, 12. koşular), şans %50
+  - Ön işleme: MOABB MotorImagery(n_classes=2) varsayılanı (8-32 Hz, 0-3 s), CSP8 + LDA
+  - Kişi başına ~45 deneme (3 koşu x ~15)
+  - Mod A (kişi-içi): koşu bazlı 3 katlı çapraz doğrulama (2 koşuyla eğit, kalan 1 koşuyla test; 3 tur toplanır). Rastgele deneme karıştırma YOK
+  - Mod B (kişiler-arası): LOSO, bırakılan kişiden hiçbir veri eğitimde yok; eğitim = diğer 39 kişinin tüm denemeleri; test = bırakılan kişinin tüm ~45 denemesi (Mod A ile aynı denemeler, eşleştirilmiş)
+  - Metrik: dengeli doğruluk; tek taraflı %5 eşiği ~%62,3 (n=45); tek kişide standart hata ~7,5 puan
+  - Test verisiyle ayar yok, seed 42
+  - İstatistik (önceden): Mod A - Mod B eşleştirilmiş fark, ortalama + %95 bootstrap güven aralığı, Wilcoxon, etki büyüklüğü (Cohen d_z), n=40
+  - Bilinen sınırlamalar: Mod B eğitim kümesi Mod A'dan ~50 kat büyük; kişi başına az deneme (kişi-içi sonuç oynak); 2 sınıf, BCI-IV-2a ile doğrudan kıyaslanamaz
+- EEGNet, PhysioNet MI üzerinde (modelden önce eklendi, 2026-11-26)
+  - Script: 09_physionet_eegnet.py. Model ve eğitim 05_eegnet.py ile birebir aynı: EEGNet-8,2, saf torch, Adam lr=1e-3, batch=64, max-norm, dropout 0.5, CPU, deterministik
+  - Veri ve bölünme 06_physionet.py ile birebir aynı: kişi 1-40, sol/sağ el (4, 8, 12. koşular), 8-32 Hz, 0-3 s; Mod A koşu bazlı 3 katlı CV (2 koşuyla eğit, 1 koşuyla test), Mod B LOSO (diğer 39 kişi, ~1755 deneme), aynı ~45 test denemesi
+  - Tek fark: EEGNet için 128 Hz'e yeniden örnekleme (BNCI'deki EEGNet ile aynı; CSP 160 Hz kullandı); birim µV
+  - Epoch sabit, BNCI ile aynı: Mod A 300, Mod B 100; erken durdurma YOK, doğrulama kümesi YOK, test verisiyle ayar YOK
+  - Yalnızca seed 42 (ana sonuç). Süre nedeniyle ek seed planlanmadı
+  - Kayıt: results\09_physionet_eegnet_A_vs_B.csv (06 ile aynı sütunlar) + results\09_physionet_eegnet_tahminler.csv (Mod A ve Mod B tahminleri, karışıklık matrisi için)
+  - İstatistik: 06 ile aynı (eşleştirilmiş A-B farkı, %95 bootstrap GA, Wilcoxon, d_z, n=40) + ek: EEGNet - CSP farkı Mod A ve Mod B'de ayrı ayrı. n=40 testleri yön göstergesidir
+  - Bilinen sınırlamalar: Mod A'da kişi başına ~30 eğitim denemesi, 300 epoch = yalnızca ~300 güncelleme adımı (BNCI'de ~1500); derin ağ bu kadar az veriyle zorlanabilir, bu bir protokol sonucu, hata değil. Tek seed; derin ağ sonucu seed'e göre birkaç puan oynayabilir

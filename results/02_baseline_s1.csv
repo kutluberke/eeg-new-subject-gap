@@ -1,0 +1,2 @@
+subject,protocol,method,balanced_acc,n_test,chance_thr
+1,within-subject cross-session,CSP8+LDA,0.7395833333333333,288,0.29197302736331593

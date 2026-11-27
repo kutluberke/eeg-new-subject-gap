@@ -1,0 +1,9 @@
+data/
+.venv/
+__pycache__/
+results/*.png
+.idea/
+
+# konsol logları (yerel yollar içerir)
+results/*.txt
+results/*.txtv

@@ -1,0 +1,10 @@
+subject,protocol,method,balanced_acc,n_test,chance_thr,above_chance
+1,within-subject cross-session,CSP8+LDA,0.7395833333333333,288,0.29197302736331593,True
+2,within-subject cross-session,CSP8+LDA,0.5277777777777778,288,0.29197302736331593,True
+3,within-subject cross-session,CSP8+LDA,0.7152777777777778,288,0.29197302736331593,True
+4,within-subject cross-session,CSP8+LDA,0.6388888888888888,288,0.29197302736331593,True
+5,within-subject cross-session,CSP8+LDA,0.3229166666666667,288,0.29197302736331593,True
+6,within-subject cross-session,CSP8+LDA,0.48611111111111105,288,0.29197302736331593,True
+7,within-subject cross-session,CSP8+LDA,0.5451388888888888,288,0.29197302736331593,True
+8,within-subject cross-session,CSP8+LDA,0.7048611111111112,288,0.29197302736331593,True
+9,within-subject cross-session,CSP8+LDA,0.7708333333333333,288,0.29197302736331593,True
