@@ -1,8 +1,8 @@
 Tahmin EEGNet, PhysioNet MI, 40 kişi, sol/sağ el (09_physionet_eegnet.py çalışmadan ÖNCE, sonucu görmeden)
-Claude'un tahmini 26 Kasım 2026'da yazıldı. Berke'nin tahmini aşağıdaki boş satırlara (çalıştırmadan önce).
+Yapay zekâ asistanının tahmini 26 Kasım 2026'da yazıldı. Berke'nin tahmini aşağıdaki boş satırlara (çalıştırmadan önce).
 Referans: CSP8+LDA bu veride -> Mod A %60,8 | Mod B %61,6 | fark -0,8. Şans %50, kişi eşiği %62,3.
 
-Claude:
+Yapay zekâ asistanı:
 - EEGNet Mod A ortalama: %57
 - EEGNet Mod B ortalama: %64
 - Mod B, Mod A'dan yüksek mi?: evet (B - A ~ +7 puan)
@@ -12,6 +12,6 @@ Claude:
 Gerekçe (sezgi, ölçüm değil): Derin ağ veriye aç. Mod A'da çok az veri var, Mod B'de 39 kişinin verisi var. Güvenim düşük-orta.
 
 Berke:
-- EEGNet Mod A ortalama: %
-- EEGNet Mod B ortalama: %
-- EEGNet, CSP'yi Mod B'de geçer mi? (evet/hayır):
+- EEGNet Mod A ortalama: doldurulmadı
+- EEGNet Mod B ortalama: doldurulmadı
+- EEGNet, CSP'yi Mod B'de geçer mi? (evet/hayır): doldurulmadı

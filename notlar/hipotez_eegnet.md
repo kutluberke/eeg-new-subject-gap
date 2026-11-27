@@ -1,7 +1,7 @@
 Hipotez (EEGNet seed 42 Mod B sonuçları tamamlanmadan yazıldı, 24 Kasım 2026, ~09:20 yerel saat)
 
 Durum: EEGNet Mod B'de yalnızca Kişi 1-3 görülmüştü (Kişi 1 %62,8 | Kişi 2 %31,6 | Kişi 3 %71,2). Kalan 6 kişi (4-9) görülmemişti.
-Bu hipotezi Berke önerdi; Claude ölçülebilir hâle getirdi.
+Bu hipotezi Berke önerdi; yapay zekâ asistanı ölçülebilir hâle getirdi.
 
 Hipotez:
 Mod A'da CSP8+LDA doğruluğu düşük olan kişilerde (%55'in altı: kişi 2, 5, 6, 7),

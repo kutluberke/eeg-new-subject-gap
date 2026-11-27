@@ -67,9 +67,9 @@ CSP'de bu iki etki birbirini götürüyor olabilir. EEGNet'te tablo daha net: de
 Sade okuma: **bu kurulumda, verinin çok olması kişiye özel olmasından daha önemli olabilir.** Doğru cümle şu: "Veri seti 2'de, farklı bir kurulumda (aynı gün, kişi başı ~30 eğitim denemesi) CSP'de fark görülmedi, EEGNet'te yeni kişi senaryosu daha iyiydi." Bu veriyle veri miktarının ve kişiye özel olmanın etkisi birbirinden ayrılamıyor; bunun için iki senaryoya eşit miktarda eğitim verisi vermek gerekir. Ayrıca iki veri setinin sınıf sayısı (4 ve 2) ve kanal sayısı (22 ve 64) farklı, doğruluklar birbiriyle doğrudan kıyaslanamaz.
 
 ## Keşif amaçlı bulgu (protokolde yoktu)
-Mod B sonuçlarına baktıktan sonra şunu sorduk: aynı kişi testinde iyi olan kişiler, yeni kişi testinde de iyi mi? Veri seti 1'de Mod A ve Mod B doğrulukları arasındaki Spearman sıra korelasyonu ρ = 0,82 (p = 0,007, n = 9). Sıralama büyük ölçüde korunuyor. En belirgin istisna kişi 1: CSP ile aynı kişide %74, yeni kişide %32.
+Mod B sonuçlarına baktıktan sonra şunu sorduk: aynı kişi testinde iyi olan kişiler, yeni kişi testinde de iyi mi? Veri seti 1'de Mod A ve Mod B doğrulukları arasındaki Spearman sıra korelasyonu ρ = 0,82 (p = 0,007, n = 9; EEGNet ile ρ = 0,88). Sıralama büyük ölçüde korunuyor. En belirgin istisna kişi 1: CSP ile aynı kişide %74, yeni kişide %32.
 
-Veri seti 2'de de aynı hesap yapıldı: CSP ile ρ = 0,50, EEGNet ile ρ = 0,56 (n = 40). Bu test ölçümden önce protokole yazılmadığı için o da keşif amaçlı.
+Veri seti 2'de de aynı hesap yapıldı: CSP ile ρ = 0,50, EEGNet ile ρ = 0,57 (n = 40). Bu test ölçümden önce protokole yazılmadığı için o da keşif amaçlı. Tüm değerler `results/10_ek_istatistik.csv` dosyasında.
 
 Dikkat: İki mod aynı test denemelerini kullanıyor. Kişinin kaydı temizse iki mod da iyi, gürültülüyse ikisi de kötü çıkar. Yani bu ilişkinin bir kısmı yalnızca sinyal kalitesinden geliyor olabilir. Bu veriyle ikisi ayrılamıyor.
 
@@ -103,10 +103,14 @@ Veriler ilk çalıştırmada MOABB tarafından `data/` klasörüne otomatik indi
 | `07_demo_export.py` | CSV'lerden demo verisini üretir | `demo/demo_data.json` |
 | `08_demo_topomap.py` | Demo için CSP beyin haritaları | `demo/topo_data.json` |
 | `09_physionet_eegnet.py` | EEGNet, Veri seti 2 | `09_physionet_eegnet_*.csv` |
+| `10_ek_istatistik.py` | CSV'lerden Spearman ρ ve EEGNet - CSP karşılaştırması (model eğitimi yok) | `10_ek_istatistik.csv` |
 
 Not: Seed 42 EEGNet sonucu iki ayrı çalıştırmadan geldi (Mod A: `05_eegnet_modA_seed42_yedek.csv`, Mod B: `05_eegnet_seed42.csv`). Kod deterministik; iki çalıştırmada ortak kişilerin sonuçları birebir aynı çıktı.
 
 Demo sitesi `demo/` klasöründeki statik dosyalardır. Yerelde açmak için: `cd demo` ve `python -m http.server`.
+
+## Lisans
+MIT. Ayrıntı: [`LICENSE`](LICENSE).
 
 ## Kaynaklar
 - Tangermann, M. ve ark. (2012). Review of the BCI Competition IV. *Frontiers in Neuroscience*, 6, 55.
